@@ -5,7 +5,7 @@ PY := $(VENV)/bin/python
 # grow past physical memory and swap. Ignored on CUDA and CPU.
 MPS_ENV := PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.0 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4
 
-.PHONY: env test data dataset notebooks reference verify-reference
+.PHONY: env test data dataset extra-data extra-dataset notebooks reference verify-reference
 
 env:
 	uv venv --allow-existing --python 3.12 $(VENV)
@@ -19,6 +19,14 @@ data:
 
 dataset:
 	$(PY) -m scripts.build_dataset
+
+# Organisms outside the intern task (EXTRA_SPECIES in helpers/data.py, including all viruses).
+# Raw tables go to ../data/raw/ beside the task's; the built table is ../data/enzymes_extra.tsv.
+extra-data:
+	$(PY) -m scripts.download_data --extra --out ../data
+
+extra-dataset:
+	$(PY) -m scripts.build_dataset --extra
 
 # Build full notebooks (../reference/build) and public starters (../notebooks) from ../reference/notebooks/*.py.
 notebooks:
